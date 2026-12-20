@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mysql:8.4@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
+    container_name: mobilesql-db
+    restart: unless-stopped
+    mem_limit: 320m
+    cpus: 0.75
+    env_file:
+      - /etc/mobilesql-api/mysql.env
+    ports:
+      - '127.0.0.1:13306:3306'
+    volumes:
+      - mobilesql-data:/var/lib/mysql
+    command:
+      - --innodb-buffer-pool-size=64M
+      - --innodb-redo-log-capacity=64M
+      - --max-connections=20
+      - --performance-schema=OFF
+      - --mysqlx=OFF
+      - --table-open-cache=128
+      - --temptable-max-ram=32M
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+volumes:
+  mobilesql-data:

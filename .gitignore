@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.idea/
+.pytest_cache/
+deployment-access.txt
+*.tar.gz

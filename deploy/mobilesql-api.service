@@ -1,0 +1,38 @@
+[Unit]
+Description=MobileSQL HTTPS API
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=mobilesql
+Group=mobilesql
+WorkingDirectory=/opt/mobilesql-api
+EnvironmentFile=/etc/mobilesql-api/api.env
+Environment=MPLCONFIGDIR=/var/cache/mobilesql-api
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=OMP_NUM_THREADS=1
+CacheDirectory=mobilesql-api
+ExecStart=/opt/mobilesql-api/.venv/bin/uvicorn main:create_app --factory --host 0.0.0.0 --port 8088 --workers 1 --ssl-keyfile /etc/mobilesql-api/tls.key --ssl-certfile /etc/mobilesql-api/tls.crt --limit-concurrency 24 --timeout-keep-alive 5 --no-server-header --no-access-log
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=256M
+CPUQuota=75%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

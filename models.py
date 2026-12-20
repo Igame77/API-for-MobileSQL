@@ -151,61 +151,97 @@ ore = Table(
     Column('Production_unit_id', Integer, ForeignKey('Production_unit.id'))
 )
 
-class OreSchema(BaseModel):
-    weight: float
-    content: float
-    waste: float
-    production_unit_id: int
+from typing import Annotated
+from pydantic import BaseModel, ConfigDict, Field
 
-class ProductionSchema(BaseModel):
-    description: str
-    object_: str
+PositiveId = Annotated[int, Field(gt=0)]
+NonNegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+TypeName = Annotated[str, Field(min_length=1, max_length=45)]
+Title = Annotated[str, Field(min_length=1, max_length=100)]
 
-class DustinessSchema(BaseModel):
-    dustiness: float
-    energy: float
-    type_dustiness: str
 
-class PressureSchema(BaseModel):
+class InputSchema(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+
+
+class OreSchema(InputSchema):
+    weight: NonNegative
+    content: NonNegative
+    waste: NonNegative
+    production_unit_id: PositiveId
+
+
+class ProductionSchema(InputSchema):
+    description: Title
+    object_: TypeName
+    absortion_tower_id: PositiveId
+    ciclon_id: PositiveId
+    furn_id: PositiveId
+    sensor_id: PositiveId
+
+
+class DustinessSchema(InputSchema):
+    dustiness: NonNegative
+    energy: NonNegative
+    type_dustiness: TypeName
+    sensor_id: PositiveId
+
+
+class PressureSchema(InputSchema):
     pressure: float
-    maxLoss: float
-    type_pressure: str
-    title_pressure: str
+    maxLoss: NonNegative
+    type_pressure: TypeName
+    title_pressure: Title
+    sensor_id: PositiveId
 
-class SO2Schema(BaseModel):
-    maxConcentration: float
-    type_so2: str
-    title_so2: str
 
-class TempSchema(BaseModel):
+class SO2Schema(InputSchema):
+    maxConcentration: NonNegative
+    type_so2: TypeName
+    title_so2: Title
+    sensor_id: PositiveId
+
+
+class TempSchema(InputSchema):
     temp: int
-    type_temp: str
-    title_temp: str
+    type_temp: TypeName
+    title_temp: Title
+    sensor_id: PositiveId
 
-class FurnSchema(BaseModel):
-    loss: float
+
+class FurnSchema(InputSchema):
+    loss: NonNegative
     date_create: datetime_
 
-class CiclonSchema(BaseModel):
+
+class CiclonSchema(InputSchema):
     pressure: float
-    concentration: float
+    concentration: NonNegative
 
-class AbsortionSchema(BaseModel):
-    accuracy: float
 
-class SensorSchema(BaseModel):
-    accuracy: float
+class AbsortionSchema(InputSchema):
+    accuracy: NonNegative
+
+
+class SensorSchema(InputSchema):
+    accuracy: NonNegative
     date: date_
+    user_dev_id: PositiveId
 
-class UserDevSchema(BaseModel):
+
+class UserDevSchema(InputSchema):
     isValve: bool
     isRelay: bool
+    warning_relay_id: PositiveId | None = None
+    warning_valve_id: PositiveId | None = None
 
-class SchemaRelay(BaseModel):
-    maxDust: float
-    maxConcentration: float
 
-class ValveSchema(BaseModel):
-    power: float
-    maxPressure: float
+class SchemaRelay(InputSchema):
+    maxDust: NonNegative
+    maxConcentration: NonNegative
+
+
+class ValveSchema(InputSchema):
+    power: NonNegative
+    maxPressure: NonNegative
     maxTemp: int
